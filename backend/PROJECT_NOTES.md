@@ -14,20 +14,11 @@ Repo: https://github.com/NishantAryan2007/p2p-solar-energy-market
 - Simple format: no long theory unless asked. Explain anything special in a line or two.
 - Test logic-heavy code before giving it. Say clearly what is done vs planned.
 - Free-tier Claude: keep one chat per step, and recap from this file.
+- Progress lives in docs/steps/. Paste this file plus the latest step file(s) into a new chat.
 
 ## Honesty rules (README and posts)
 - Say: "simulated devices", "hash-chained ledger", "market simulation".
 - Never say: "blockchain platform". Never imply a real grid or real hardware.
-
-## Folder layout (D:\microgrid)
-```
-.gitignore, README.md, PROJECT_NOTES.md
-backend/
-  .venv/  requirements.txt  pytest.ini
-  app/      __init__.py  sim.py  market.py
-  scripts/  plot_day.py  run_day.py
-  tests/    __init__.py  test_sim.py  test_market.py
-```
 
 ## Terminal rules
 - Python commands (python, pytest, pip, uvicorn): terminal showing `(.venv)` and ending in `\backend>`.
@@ -48,22 +39,6 @@ backend/
 | Frontend (planned) | React + Vite + Recharts, polling every 1 s |
 | Time step | 15 min, 96 intervals per day, energy in kWh per interval |
 | Reproducibility | One seed drives all simulation randomness (default 42) |
-
-## Status
-- [x] Step 1: repo skeleton, venv, config, .gitignore
-- [x] Step 2: sim.py (solar + load for houses A, B, C) with tests and plot script
-- [x] Step 3: market.py (double auction), run_day.py; 17 tests passing
-- [ ] Step 4: ledger.py (SQLite hash chain), tamper and verify tests
-- [ ] Step 5: FastAPI endpoints, then React dashboard
-- [ ] Layer 2: MQTT device scripts and Mosquitto
-- [ ] Layer 3: LightGBM forecaster, commitment/settlement, baselines
-- [ ] Layer 4: deploy, demo GIF, README with architecture diagram
-
-## Results so far (seed 42, illustrative prices)
-- 39 trades, 5.95 kWh traded peer-to-peer; grid import 45.25 kWh, export 32.05 kWh
-- Total cost 577.99 grid-only vs 518.49 with P2P (saving 59.50, about 10%)
-- Finding: little P2P volume because solar surplus is at midday while House C
-  consumes in morning and evening. Motivates a battery upgrade later.
 
 ## Study status
 - Done (practice only): MQTT pub/sub in Python, QoS, retained, LWT; hash-chain blockchain classes
