@@ -65,7 +65,7 @@ def test_trades_match_ledger_after_full_day():
     run_full_day()
     trades = client.get("/trades?limit=500").json()
     ledger = client.get("/ledger?limit=500").json()
-    assert len(trades) == 39                      # seed 42 is deterministic
+    assert len(trades) == 39  # seed 42 is deterministic
     assert len(ledger["blocks"]) == len(trades)
 
 
@@ -96,3 +96,15 @@ def test_tamper_unknown_block_is_404():
 
 def test_invalid_step_count_is_rejected():
     assert client.post("/sim/step?n=0").status_code == 422
+
+
+def test_openapi_documents_response_models():
+    schemas = client.get("/openapi.json").json()["components"]["schemas"]
+    for name in ("MarketRecord", "TradeOut", "VerifyResult", "Balance"):
+        assert name in schemas
+
+
+def test_verify_omits_empty_fields():
+    run_full_day()
+    body = client.get("/ledger/verify").json()
+    assert body["valid"] is True and "reason" not in body

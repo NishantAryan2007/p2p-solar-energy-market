@@ -1,3 +1,8 @@
+"""Run a day, record every trade in the ledger, then tamper with it and verify.
+
+python -m scripts.ledger_demo
+"""
+
 from pathlib import Path
 
 from app import market, sim
@@ -9,7 +14,7 @@ MARGINS = {"A": 1.0, "B": 3.0, "C": 2.0}
 def main():
     Path("outputs").mkdir(exist_ok=True)
     db_path = Path("outputs") / "ledger_demo.db"
-    db_path.unlink(missing_ok=True)          # start fresh each run
+    db_path.unlink(missing_ok=True)  # start fresh each run
     ledger = Ledger(str(db_path))
 
     data = sim.simulate_day(seed=42)

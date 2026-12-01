@@ -4,11 +4,13 @@ from app import sim
 
 
 def test_shapes():
-    for d in sim.simulate_day().values():
+    data = sim.simulate_day()
+    for d in data.values():
         assert len(d["gen_kwh"]) == sim.STEPS_PER_DAY
+        assert len(d["load_kwh"]) == sim.STEPS_PER_DAY
 
 
-def test_same_seed_same_result():
+def test_reproducible_with_same_seed():
     a, b = sim.simulate_day(seed=1), sim.simulate_day(seed=1)
     assert np.array_equal(a["A"]["gen_kwh"], b["A"]["gen_kwh"])
 
@@ -28,12 +30,12 @@ def test_consumer_has_no_generation():
     assert np.all(sim.simulate_day()["C"]["gen_kwh"] == 0)
 
 
-def test_values_not_negative():
+def test_values_never_negative():
     for d in sim.simulate_day().values():
         assert np.all(d["gen_kwh"] >= 0)
         assert np.all(d["load_kwh"] > 0)
 
 
-def test_net_is_gen_minus_load():
+def test_net_is_generation_minus_load():
     d = sim.simulate_day()["B"]
     assert np.allclose(d["net_kwh"], d["gen_kwh"] - d["load_kwh"])

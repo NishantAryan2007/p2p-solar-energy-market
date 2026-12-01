@@ -1,3 +1,8 @@
+"""Run a full simulated day through the market and compare with grid-only.
+python -m scripts.run_day
+python -m scripts.run_day --seed 7
+"""
+
 import argparse
 
 from app import market, sim
@@ -13,7 +18,7 @@ def main():
 
     data = sim.simulate_day(seed=args.seed)
     houses = list(data)
-    cost_p2p = {h: 0.0 for h in houses}     # positive = spent, negative = earned
+    cost_p2p = {h: 0.0 for h in houses}  # positive = spent, negative = earned
     cost_grid = {h: 0.0 for h in houses}
     p2p_kwh = total_import = total_export = 0.0
     trade_count = 0
@@ -40,9 +45,12 @@ def main():
     print(f"Grid import {total_import:.2f} kWh, grid export {total_export:.2f} kWh\n")
     print("House  grid-only cost   with P2P cost   saving")
     for h in houses:
-        print(f"{h:>5}  {cost_grid[h]:>14.2f}  {cost_p2p[h]:>14.2f}  {cost_grid[h]-cost_p2p[h]:>8.2f}")
-    print(f"{'ALL':>5}  {sum(cost_grid.values()):>14.2f}  {sum(cost_p2p.values()):>14.2f}  "
-          f"{sum(cost_grid.values())-sum(cost_p2p.values()):>8.2f}")
+        saving = cost_grid[h] - cost_p2p[h]
+        print(f"{h:>5}  {cost_grid[h]:>14.2f}  {cost_p2p[h]:>14.2f}  {saving:>8.2f}")
+    print(
+        f"{'ALL':>5}  {sum(cost_grid.values()):>14.2f}  {sum(cost_p2p.values()):>14.2f}  "
+        f"{sum(cost_grid.values()) - sum(cost_p2p.values()):>8.2f}"
+    )
 
 
 if __name__ == "__main__":

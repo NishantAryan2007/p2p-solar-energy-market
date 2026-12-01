@@ -33,7 +33,7 @@ def test_empty_ledger_is_valid():
 def test_blocks_are_linked(ledger):
     b = ledger.blocks()
     assert b[0]["prev_hash"] == GENESIS_HASH
-    for prev, cur in zip(b, b[1:]):
+    for prev, cur in zip(b, b[1:], strict=False):
         assert cur["prev_hash"] == prev["hash"]
 
 
@@ -61,19 +61,21 @@ def test_edit_is_detected_at_the_right_block(ledger):
 def test_edit_plus_rehash_of_one_block_breaks_next_link(ledger):
     ledger.tamper_for_demo(2, kwh=99.0)
     ts, interval, payload, prev = ledger._db.execute(
-        "SELECT ts, interval, payload, prev_hash FROM ledger WHERE idx=2").fetchone()
-    ledger._db.execute("UPDATE ledger SET hash=? WHERE idx=2",
-                       (compute_hash(2, ts, interval, payload, prev),))
+        "SELECT ts, interval, payload, prev_hash FROM ledger WHERE idx=2"
+    ).fetchone()
+    ledger._db.execute(
+        "UPDATE ledger SET hash=? WHERE idx=2", (compute_hash(2, ts, interval, payload, prev),)
+    )
     r = ledger.verify()
     assert r["valid"] is False and r["broken_at"] == 3
 
 
 def test_full_rewrite_passes_plain_verify_but_not_anchor(ledger):
-    anchor = ledger.head()                 # saved BEFORE the attack
+    anchor = ledger.head()  # saved BEFORE the attack
     ledger.tamper_for_demo(2, kwh=99.0)
     rehash_all(ledger)
-    assert ledger.verify()["valid"] is True                        # weakness of a plain hash chain
-    assert ledger.verify(expected_head=anchor)["valid"] is False   # fix: external anchor
+    assert ledger.verify()["valid"] is True  # weakness of a plain hash chain
+    assert ledger.verify(expected_head=anchor)["valid"] is False  # fix: external anchor
 
 
 def test_deleted_block_is_detected(ledger):
