@@ -6,6 +6,13 @@ from app.main import app
 client = TestClient(app)
 
 
+@pytest.fixture(autouse=True, scope="module")
+def running_app():
+    """Run the app's startup and shutdown (it wires the devices and the message bus)."""
+    with client:
+        yield
+
+
 @pytest.fixture(autouse=True)
 def fresh_day():
     """Every test starts from a clean seed-42 day."""

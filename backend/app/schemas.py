@@ -47,6 +47,7 @@ class MarketRecord(BaseModel):
     p2p_kwh: float
     grid: dict[str, GridPosition]
     net_kwh: dict[str, float]
+    missing: list[str] = []  # devices that did not report this interval
 
 
 class TradeOut(BaseModel):
