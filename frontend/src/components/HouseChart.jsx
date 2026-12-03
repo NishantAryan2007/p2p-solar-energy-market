@@ -9,12 +9,13 @@ import {
   YAxis,
 } from "recharts";
 
-export default function HouseChart({ house, data }) {
+export default function HouseChart({ house, data, status }) {
   const role = house.pv_kw > 0 ? `${house.pv_kw} kW solar` : "consumer only";
   return (
     <div className="card">
       <h3>
-        House {house.id} <span className="muted">{role}</span>
+        House {house.id} <span className="muted">{role}</span>{" "}
+        <span className={`badge ${status === "online" ? "ok" : "bad"}`}>device {status}</span>
       </h3>
       <ResponsiveContainer width="100%" height={200}>
         <LineChart data={data} margin={{ top: 5, right: 10, left: -15, bottom: 0 }}>

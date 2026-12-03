@@ -8,6 +8,9 @@ export function MarketPanel({ market }) {
       <h3>
         Market {market && <span className="muted">· {market.time}</span>}
       </h3>
+      {market?.missing?.length > 0 && (
+        <p className="error">No reading from: {market.missing.join(", ")}</p>
+      )}
       {market ? (
         <dl className="stats">
           <div>

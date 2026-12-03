@@ -14,7 +14,7 @@ export default function App() {
 
   // Fetch everything the dashboard shows, in parallel
   const refresh = useCallback(async () => {
-    const [state, houses, market, trades, balances, ledger, verify] = await Promise.all([
+    const [state, houses, market, trades, balances, ledger, verify, devices] = await Promise.all([
       api.get("/sim/state"),
       api.get("/houses"),
       api.get("/market/current"),
@@ -22,9 +22,10 @@ export default function App() {
       api.get("/balances"),
       api.get("/ledger?limit=8"),
       api.get("/ledger/verify"),
+      api.get("/devices"),
     ]);
     const readings = await Promise.all(houses.map((h) => api.get(`/houses/${h.id}/readings`)));
-    setData({ state, houses, market, trades, balances, ledger, verify, readings });
+    setData({ state, houses, market, trades, balances, ledger, verify, devices, readings });
     if (state.done) setPlaying(false);
   }, []);
 
@@ -59,7 +60,7 @@ export default function App() {
   }, [playing, speed, act]);
 
   if (!data) return <p className="status">{error ?? "Loading..."}</p>;
-  const { state, houses, market, trades, balances, ledger, verify, readings } = data;
+  const { state, houses, market, trades, balances, ledger, verify, devices, readings } = data;
 
   return (
     <main className="app">
@@ -86,7 +87,7 @@ export default function App() {
       />
       <section className="grid">
         {houses.map((h, i) => (
-          <HouseChart key={h.id} house={h} data={readings[i]} />
+          <HouseChart key={h.id} house={h} data={readings[i]} status={devices[h.id]} />
         ))}
       </section>
       <section className="grid">
