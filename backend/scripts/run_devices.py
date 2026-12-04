@@ -6,7 +6,7 @@ Press Ctrl+C to stop them politely; kill the process to see the Last Will fire.
 """
 
 import contextlib
-import threading
+import time
 
 from app import sim
 from app.bus import MqttBus
@@ -24,8 +24,10 @@ def main() -> None:
     for device in devices:
         device.start()
     print(f"{len(devices)} devices online ({s.mqtt_host}:{s.mqtt_port}). Ctrl+C to stop.")
+    # time.sleep is interruptible by Ctrl+C on Windows; Event().wait() is not
     with contextlib.suppress(KeyboardInterrupt):
-        threading.Event().wait()
+        while True:
+            time.sleep(1)
     for device in devices:
         device.stop()
     print("Devices stopped.")
