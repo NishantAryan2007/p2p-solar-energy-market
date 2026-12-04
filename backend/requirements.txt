@@ -4,3 +4,6 @@ fastapi>=0.110
 uvicorn>=0.29
 pydantic>=2.0
 paho-mqtt>=2.0
+# Workaround: opentelemetry-api 1.46.0 breaks fastapi 0.165.x (get_logger signature).
+# Remove this line once a fixed fastapi/opentelemetry release is out.
+opentelemetry-api<1.46
