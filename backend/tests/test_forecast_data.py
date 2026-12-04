@@ -29,9 +29,7 @@ def _bell(ts: pd.Timestamp) -> float:
     return 1000 * math.sin(math.pi * (hour - 6) / 12)
 
 
-def _write_raw(
-    raw_dir, drop_timestamps=(), drop_inverter_rows=(), scale_by_day=False
-) -> None:
+def _write_raw(raw_dir, drop_timestamps=(), drop_inverter_rows=(), scale_by_day=False) -> None:
     grid = pd.date_range("2020-05-15", periods=N_DAYS * INTERVALS_PER_DAY, freq="15min")
     gen_rows, weather_rows = [], []
     for ts in grid:
@@ -42,13 +40,9 @@ def _write_raw(
             if (ts, key) in drop_inverter_rows:
                 continue
             ac = _bell(ts) * day_scale
-            gen_rows.append(
-                f"{ts.strftime('%d-%m-%Y %H:%M')},4135001,{key},{ac * 1.04},{ac},0,100"
-            )
+            gen_rows.append(f"{ts.strftime('%d-%m-%Y %H:%M')},4135001,{key},{ac * 1.04},{ac},0,100")
         irr = _bell(ts) / 1000
-        weather_rows.append(
-            f"{ts.strftime('%Y-%m-%d %H:%M:%S')},4135001,sensor,25.0,30.0,{irr}"
-        )
+        weather_rows.append(f"{ts.strftime('%Y-%m-%d %H:%M:%S')},4135001,sensor,25.0,30.0,{irr}")
     (raw_dir / "Plant_1_Generation_Data.csv").write_text(
         "DATE_TIME,PLANT_ID,SOURCE_KEY,DC_POWER,AC_POWER,DAILY_YIELD,TOTAL_YIELD\n"
         + "\n".join(gen_rows)

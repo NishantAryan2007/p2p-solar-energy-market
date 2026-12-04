@@ -30,9 +30,7 @@ def climatology(train_cf: pd.Series, index: pd.DatetimeIndex) -> pd.Series:
     return pd.Series([profile.get(t, np.nan) for t in index.time], index=index)
 
 
-def score(
-    actual: pd.Series, forecast: pd.Series, mask: pd.Series | None = None
-) -> dict:
+def score(actual: pd.Series, forecast: pd.Series, mask: pd.Series | None = None) -> dict:
     """MAE and RMSE in percentage points of capacity, over valid (non-NaN) rows."""
     valid = actual.notna() & forecast.notna()
     if mask is not None:
@@ -63,15 +61,9 @@ def run_baselines(
 
     candidates: list[tuple[str, str, pd.Series]] = []
     for h in horizons:
-        candidates.append(
-            ("persistence", f"{15 * h} min", persistence(cf, h).loc[test.index])
-        )
-    candidates.append(
-        ("same_time_yesterday", "any", same_time_yesterday(cf).loc[test.index])
-    )
-    candidates.append(
-        ("climatology", "any", climatology(train["capacity_factor"], test.index))
-    )
+        candidates.append(("persistence", f"{15 * h} min", persistence(cf, h).loc[test.index]))
+    candidates.append(("same_time_yesterday", "any", same_time_yesterday(cf).loc[test.index]))
+    candidates.append(("climatology", "any", climatology(train["capacity_factor"], test.index)))
 
     rows = []
     for name, horizon, forecast in candidates:

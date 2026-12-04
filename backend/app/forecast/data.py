@@ -74,9 +74,7 @@ def load_plant1(raw_dir: Path | str | None = None) -> pd.DataFrame:
 
     start = min(gen.index.min(), weather.index.min()).normalize()
     end = max(gen.index.max(), weather.index.max()).normalize()
-    grid = pd.date_range(
-        start, end + pd.Timedelta(days=1) - pd.Timedelta(FREQ), freq=FREQ
-    )
+    grid = pd.date_range(start, end + pd.Timedelta(days=1) - pd.Timedelta(FREQ), freq=FREQ)
 
     rated = float(gen["ac_mean_kw"].max())
     out = pd.DataFrame(index=grid)
@@ -89,9 +87,7 @@ def load_plant1(raw_dir: Path | str | None = None) -> pd.DataFrame:
     return out
 
 
-def split_by_day(
-    df: pd.DataFrame, test_days: int = 7
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+def split_by_day(df: pd.DataFrame, test_days: int = 7) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Chronological split: earlier days train, the last `test_days` days test."""
     days = df.index.normalize().unique().sort_values()
     if not 0 < test_days < len(days):
