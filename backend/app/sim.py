@@ -61,14 +61,18 @@ def solar_kw(
     return house.pv_kw * clear_sky * clouds * jitter
 
 
-def load_kw(house: House, rng: np.random.Generator) -> Series:
-    """Consumption in kW: base + morning peak + evening peak + noise."""
+def load_profile_kw(house: House) -> Series:
+    """Expected consumption in kW: base + morning peak + evening peak, without noise."""
 
     def peak(centre: float, width: float) -> Series:
         return np.exp(-0.5 * ((HOURS - centre) / width) ** 2)
 
-    load = house.base_kw + house.morning_kw * peak(7.5, 1.0) + house.evening_kw * peak(19.5, 1.8)
-    return load * np.clip(rng.normal(1.0, 0.08, STEPS_PER_DAY), 0.7, 1.3)
+    return house.base_kw + house.morning_kw * peak(7.5, 1.0) + house.evening_kw * peak(19.5, 1.8)
+
+
+def load_kw(house: House, rng: np.random.Generator) -> Series:
+    """Consumption in kW: the expected profile times random noise."""
+    return load_profile_kw(house) * np.clip(rng.normal(1.0, 0.08, STEPS_PER_DAY), 0.7, 1.3)
 
 
 def simulate_day(

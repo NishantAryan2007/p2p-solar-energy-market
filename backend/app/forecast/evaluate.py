@@ -37,7 +37,7 @@ def fold_splits(
     return pairs
 
 
-def _forecasts(df: pd.DataFrame, train_df: pd.DataFrame, horizon: int) -> dict[str, pd.Series]:
+def forecast_all(df: pd.DataFrame, train_df: pd.DataFrame, horizon: int) -> dict[str, pd.Series]:
     profile = daily_profile(train_df["capacity_factor"])
     feats = build_features(df, horizon, profile)
     clim = pd.Series(profile[slot_of(df.index)], index=df.index)
@@ -64,7 +64,7 @@ def evaluate(
         pred_parts: dict[str, list[pd.Series]] = {}
         fold_ids: list[np.ndarray] = []
         for k, (train_df, test_df) in enumerate(folds):
-            fc = _forecasts(df, train_df, h)
+            fc = forecast_all(df, train_df, h)
             idx = test_df.index
             daylight = (df.loc[idx, "irradiation"] > DAYLIGHT_IRRADIATION).fillna(False)
             ok = daylight & df.loc[idx, "capacity_factor"].notna()
