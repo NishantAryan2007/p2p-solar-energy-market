@@ -6,4 +6,4 @@ __pycache__/
 outputs/
 .env
 node_modules/
-backend/data/
+backend/data/PROJECT_NOTES.md
